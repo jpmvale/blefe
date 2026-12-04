@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "composite": true,
+    "baseUrl": ".",
+    "paths": {
+      "@blefe/rules": ["./packages/rules/src/index.ts"],
+      "@blefe/bot": ["./packages/bot/src/index.ts"],
+      "@blefe/store": ["./packages/store/src/index.ts"],
+      "@blefe/store/redis": ["./packages/store/src/redis.ts"],
+      "@blefe/protocol": ["./packages/protocol/src/index.ts"],
+      "@blefe/protocol/validate": ["./packages/protocol/src/validate.ts"],
+      "@blefe/room": ["./packages/room/src/index.ts"]
+    }
+  }
+}
