@@ -42,6 +42,35 @@ export const RESUMO_ACAO: Record<Acao, string> = {
   TROCAR: 'Compra 2 cartas, fica com as que quiser, dizendo ser Cartomante.',
 };
 
+/** Um ícone por ação, para o botão e o palco. */
+export const ICONE_ACAO: Record<Acao, string> = {
+  RENDA: '🪙',
+  AJUDA: '🤝',
+  GOLPE: '💥',
+  COBRAR: '🎩',
+  ENCOMENDAR: '🗡️',
+  EXTORQUIR: '🧳',
+  TROCAR: '🔮',
+};
+
+/** O efeito em moedas (ou cartas), curto, para o selo do botão. */
+export const EFEITO_ACAO: Record<Acao, { texto: string; tipo: 'ganho' | 'custo' | 'neutro' }> = {
+  RENDA: { texto: '+1', tipo: 'ganho' },
+  AJUDA: { texto: '+2', tipo: 'ganho' },
+  GOLPE: { texto: '−7', tipo: 'custo' },
+  COBRAR: { texto: '+3', tipo: 'ganho' },
+  ENCOMENDAR: { texto: '−3', tipo: 'custo' },
+  EXTORQUIR: { texto: '+2', tipo: 'ganho' },
+  TROCAR: { texto: '⇄', tipo: 'neutro' },
+};
+
+/** A linha de baixo do botão das ações gerais (as de personagem dizem "como X"). */
+export const DICA_ACAO: Partial<Record<Acao, string>> = {
+  RENDA: 'ninguém impede',
+  AJUDA: 'o Coronel bloqueia',
+  GOLPE: 'ninguém impede',
+};
+
 export const MOTIVO: Record<MotivoDaPerda, string> = {
   GOLPE: 'pelo Golpe',
   ENCOMENDA: 'pela encomenda',
@@ -50,6 +79,24 @@ export const MOTIVO: Record<MotivoDaPerda, string> = {
 };
 
 export const nomeDe = (p: Personagem): string => FIGURAS[p].nome;
+
+/** Ícone e tom de cada lance no histórico: o olho acha o que importa. */
+export function marcaDoLance(l: Lance): { icone: string; tom: 'ruim' | 'bom' | 'neutro' } {
+  switch (l.tipo) {
+    case 'INICIO': return { icone: '🎬', tom: 'neutro' };
+    case 'DECLAROU': return { icone: l.acao ? ICONE_ACAO[l.acao] : '•', tom: 'neutro' };
+    case 'CONTESTOU': return { icone: '🤨', tom: 'neutro' };
+    case 'PROVOU': return { icone: '✅', tom: 'bom' };
+    case 'NAO_PROVOU': return { icone: '🤥', tom: 'ruim' };
+    case 'BLOQUEOU': return { icone: '🛡️', tom: 'neutro' };
+    case 'BLOQUEIO_ACEITO': return { icone: '🛡️', tom: 'neutro' };
+    case 'RESOLVEU': return { icone: '✔', tom: 'neutro' };
+    case 'PERDEU': return { icone: '💔', tom: 'ruim' };
+    case 'ELIMINADO': return { icone: '🚪', tom: 'ruim' };
+    case 'TROCOU': return { icone: '🔮', tom: 'neutro' };
+    case 'VENCEU': return { icone: '🏆', tom: 'bom' };
+  }
+}
 
 /** A frase de um lance do histórico. `nome` resolve o apelido (ou "Você"). */
 export function frasesDoLance(l: Lance, nome: (id: string | null | undefined) => string): string {
