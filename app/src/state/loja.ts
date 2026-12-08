@@ -58,7 +58,7 @@ let proximoAviso = 1;
 
 function empurrar(texto: string, tipo: Aviso['tipo'], ms: number): void {
   const id = proximoAviso++;
-  definir({ avisos: [...estado.avisos, { id, texto, tipo }].slice(-4) });
+  definir({ avisos: [...estado.avisos, { id, texto, tipo }].slice(-2) });
   setTimeout(() => definir({ avisos: estado.avisos.filter((a) => a.id !== id) }), ms);
 }
 

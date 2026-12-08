@@ -69,7 +69,7 @@ export function Lobby({
       <header className="linha" style={{ justifyContent: 'space-between', paddingTop: 8 }}>
         <div className="pilha" style={{ gap: 2 }}>
           <span className="rotulo">sala</span>
-          <strong style={{ fontSize: 28, letterSpacing: '0.18em', fontWeight: 600 }}>{sala.code}</strong>
+          <strong style={{ fontSize: 30, letterSpacing: '0.2em', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{sala.code}</strong>
         </div>
         <div className="linha">
           <button className="fantasma" onClick={aoAbrirRegras} style={{ padding: '0 12px' }}>Regras</button>
@@ -77,48 +77,51 @@ export function Lobby({
         </div>
       </header>
 
-      <button onClick={() => void compartilhar()} style={{ height: 48 }}>Convidar pelo link</button>
+      <button className="principal" onClick={() => void compartilhar()}>🔗 Convidar pelo link</button>
 
       <section className="cartao pilha" style={{ gap: 10 }}>
-        <div className="linha" style={{ justifyContent: 'space-between' }}>
+        <div className="linha" style={{ justifyContent: 'space-between', marginBottom: 2 }}>
           <span className="rotulo">na mesa · {sentados.length}/{LIMITS.maxPlayers}</span>
           <span className="fraco" style={{ fontSize: 12 }}>joga nesta ordem</span>
         </div>
         {sentados.map((p, i) => (
-          <div key={p.id} className="linha" style={{ gap: 10, minHeight: 44 }}>
-            <span className="chip" style={{ padding: '2px 8px', fontSize: 12 }}>{i + 1}º</span>
-            <Avatar avatar={p.avatar} />
+          <div key={p.id} className={`lugar ${p.id === eu ? 'lugar--eu' : ''}`}>
+            <span className="fraco" style={{ width: 20, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>{i + 1}º</span>
+            <span className="avatar-pronto">
+              <Avatar avatar={p.avatar} />
+              {p.pronto && <span className="check" aria-hidden>✓</span>}
+            </span>
             <div className="pilha" style={{ gap: 0, flex: 1, minWidth: 0 }}>
               <span style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {p.nickname}{p.id === eu && ' (você)'}
+                {p.nickname}{p.id === eu && <span className="fraco" style={{ fontWeight: 400 }}> (você)</span>}
               </span>
               <span className="fraco" style={{ fontSize: 12 }}>
-                {p.bot ? `bot ${NOME_DIFICULDADE[p.bot.difficulty]}` : p.id === sala.hostId ? 'anfitrião' : p.connection === 'DESCONECTADO' ? 'caiu' : ''}
+                <span style={{ color: p.pronto ? 'var(--nota-alta)' : 'var(--texto-apagado)' }}>{p.pronto ? 'pronto' : 'esperando'}</span>
+                {p.bot ? ` · bot ${NOME_DIFICULDADE[p.bot.difficulty]}` : p.id === sala.hostId ? ' · anfitrião' : p.connection === 'DESCONECTADO' ? ' · caiu' : ''}
                 {p.silenciado && ' · silenciado'}
               </span>
             </div>
-            <span className="chip" style={{ color: p.pronto ? 'var(--nota-alta)' : 'var(--texto-apagado)' }}>
-              {p.pronto ? 'pronto' : 'esperando'}
-            </span>
             {souHost && (
               <div className="linha" style={{ gap: 4 }}>
                 {sentados.length > 1 && (
                   <>
-                    <button className="fantasma" aria-label={`Subir ${p.nickname}`} disabled={i === 0} onClick={() => mover(p.id, -1)} style={{ padding: '0 8px', minHeight: 34 }}>↑</button>
-                    <button className="fantasma" aria-label={`Descer ${p.nickname}`} disabled={i === sentados.length - 1} onClick={() => mover(p.id, 1)} style={{ padding: '0 8px', minHeight: 34 }}>↓</button>
+                    <button className="fantasma botao-mini" aria-label={`Subir ${p.nickname}`} disabled={i === 0} onClick={() => mover(p.id, -1)}>↑</button>
+                    <button className="fantasma botao-mini" aria-label={`Descer ${p.nickname}`} disabled={i === sentados.length - 1} onClick={() => mover(p.id, 1)}>↓</button>
                   </>
                 )}
                 {p.bot ? (
-                  <button className="fantasma" aria-label={`Tirar ${p.nickname}`} onClick={() => enviar('host:removeBot', { playerId: p.id })} style={{ padding: '0 8px', minHeight: 34 }}>✕</button>
+                  <button className="fantasma botao-mini" aria-label={`Tirar ${p.nickname}`} onClick={() => enviar('host:removeBot', { playerId: p.id })}>✕</button>
                 ) : p.id !== eu ? (
                   <MenuDoHost jogador={p} enviar={enviar} />
-                ) : null}
+                ) : <span style={{ width: 34 }} aria-hidden />}
               </div>
             )}
           </div>
         ))}
         {sentados.length < LIMITS.maxPlayers && (
-          <p className="fraco">Lugar vago. Mande o link ou chame um bot.</p>
+          <div className="lugar lugar--vago">
+            {LIMITS.maxPlayers - sentados.length === 1 ? 'Um lugar vago' : `${LIMITS.maxPlayers - sentados.length} lugares vagos`}: mande o link ou chame um bot
+          </div>
         )}
         {souHost && sentados.length < LIMITS.maxPlayers && (
           <div className="linha">
@@ -162,7 +165,7 @@ export function Lobby({
             style={{ flex: 1, height: 48 }}
             onClick={() => enviar('player:setPronto', { pronto: !euJogador.pronto })}
           >
-            {euJogador.pronto ? 'Não estou pronto' : 'Estou pronto'}
+            {euJogador.pronto ? '✓ Pronto (desfazer)' : 'Estou pronto'}
           </button>
           <button className="fantasma" onClick={() => enviar('player:setSpectator', { spectator: true })}>Assistir</button>
         </div>
@@ -174,8 +177,8 @@ export function Lobby({
 
       {souHost && (
         <div className="pilha" style={{ gap: 6 }}>
-          <button style={{ height: 52 }} disabled={!podeComecar} onClick={() => enviar('host:startMatch')}>
-            Começar partida
+          <button className="principal" disabled={!podeComecar} onClick={() => enviar('host:startMatch')}>
+            🃏 Começar partida
           </button>
           {!podeComecar && (
             <span className="fraco" style={{ textAlign: 'center' }}>

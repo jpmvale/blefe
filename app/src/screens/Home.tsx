@@ -8,6 +8,7 @@ import {
   type Avatar as AvatarProto,
 } from '@blefe/protocol';
 import { Avatar } from '../components/Avatar';
+import { PERSONAGENS } from '@blefe/rules';
 import { Carta } from '../components/Carta';
 import type { Identidade } from '../net/sessao';
 
@@ -41,15 +42,16 @@ export function Home({
 
   return (
     <div className="pilha" style={{ gap: 18 }}>
-      <header className="linha" style={{ justifyContent: 'space-between', paddingTop: 16 }}>
-        <div className="pilha" style={{ gap: 6 }}>
-          <h1 style={{ fontSize: 42, fontWeight: 500, letterSpacing: '-0.03em', lineHeight: 1 }}>Blefe</h1>
-          <span className="fraco">Cartas, moedas e cara de pau · 2 a 6 pessoas</span>
+      <header className="pilha" style={{ gap: 4, alignItems: 'center', textAlign: 'center', paddingTop: 8 }}>
+        <div className="leque" aria-hidden>
+          {PERSONAGENS.map((p, i) => (
+            <span key={p} style={{ transform: `rotate(${(i - 2) * 9}deg) translateY(${Math.abs(i - 2) * 6}px)`, zIndex: i === 2 ? 2 : 1 }}>
+              <Carta personagem={p} largura={62} detalhe={false} semNome />
+            </span>
+          ))}
         </div>
-        <div className="linha" aria-hidden style={{ gap: 0 }}>
-          <span style={{ transform: 'rotate(-10deg)' }}><Carta personagem="CORONEL" largura={44} detalhe={false} /></span>
-          <span style={{ transform: 'rotate(8deg)', marginLeft: -14 }}><Carta personagem={null} largura={44} /></span>
-        </div>
+        <h1 className="marca">Blefe</h1>
+        <span className="fraco" style={{ fontSize: 14 }}>Cartas, moedas e cara de pau · 2 a 6 pessoas</span>
       </header>
 
       <section className="cartao pilha" style={{ gap: 12 }}>
@@ -115,7 +117,7 @@ export function Home({
             Você foi chamado para a mesa <strong style={{ letterSpacing: '0.12em' }}>{codigoDoConvite}</strong>.
           </p>
           <button
-            style={{ height: 52 }}
+            className="principal"
             disabled={!apelidoOk || ocupado}
             onClick={() => aoEntrar(codigoDoConvite, eu)}
           >
@@ -127,7 +129,7 @@ export function Home({
         </section>
       ) : (
         <>
-          <button style={{ height: 52 }} disabled={!apelidoOk || ocupado} onClick={() => aoCriar(eu)}>
+          <button className="principal" disabled={!apelidoOk || ocupado} onClick={() => aoCriar(eu)}>
             Criar sala
           </button>
           <div className="linha" style={{ gap: 10 }}>
@@ -155,7 +157,7 @@ export function Home({
         <span className="fraco">O apelido precisa ter de {NICKNAME_MIN} a {NICKNAME_MAX} letras.</span>
       )}
 
-      <button className="fantasma" onClick={aoAbrirRegras}>Como se joga</button>
+      <button className="fantasma" onClick={aoAbrirRegras}>📖 Como se joga</button>
     </div>
   );
 }

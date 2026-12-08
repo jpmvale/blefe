@@ -1,6 +1,7 @@
 import { PERSONAGENS } from '@blefe/rules';
 import { Carta } from '../components/Carta';
 import { Gaveta } from '../components/Gaveta';
+import { FIGURAS } from '../jogo/textos';
 
 /** As regras, acessíveis a qualquer momento sem sair da mesa. */
 export function Regras({ aoFechar }: { aoFechar: () => void }) {
@@ -24,8 +25,10 @@ export function Regras({ aoFechar }: { aoFechar: () => void }) {
           <span className="rotulo">os personagens (3 de cada no baralho)</span>
           {PERSONAGENS.map((p) => (
             <div key={p} className="linha" style={{ gap: 10, alignItems: 'center' }}>
-              <Carta personagem={p} largura={52} detalhe={false} />
-              <span style={{ fontSize: 14 }}>{DETALHE[p]}</span>
+              <Carta personagem={p} largura={52} detalhe={false} semNome />
+              <span style={{ fontSize: 14 }}>
+                <strong style={{ color: FIGURAS[p].cor }}>{FIGURAS[p].nome}.</strong> {DETALHE[p]}
+              </span>
             </div>
           ))}
         </section>
